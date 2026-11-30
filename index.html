@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Mi Horario" />
+  <title>Mi Horario por Voz</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
+  <link rel="apple-touch-icon" href="./assets/icon.svg" />
+  <link rel="stylesheet" href="./styles.css?v=3" />
+</head>
+<body>
+  <div class="mobile-shell">
+    <!-- Toast de notificaciones -->
+    <div id="app-toast" class="app-toast" role="status" aria-live="polite"></div>
+
+    <!-- Cabecera superior fija -->
+    <header class="top-header">
+      <div class="brand-row">
+        <div class="brand-title-group">
+          <span class="brand-logo">🗓️</span>
+          <div>
+            <h1>Mi Horario</h1>
+            <p class="brand-subtitle">Voz y teclado · Lunes a Domingo</p>
+          </div>
+        </div>
+
+        <!-- Selector Por Día / Semana -->
+        <div class="view-mode-switch" role="group" aria-label="Modo de vista">
+          <button type="button" id="btn-view-day" class="mode-btn active">Día</button>
+          <button type="button" id="btn-view-week" class="mode-btn">Semana</button>
+        </div>
+      </div>
+
+      <!-- Pestañas L M X J V S D -->
+      <nav id="day-tabs" class="day-tabs" aria-label="Días de la semana"></nav>
+
+      <!-- Subtítulo del día activo -->
+      <div class="day-summary-bar">
+        <h2 id="current-day-title">Lunes</h2>
+        <span id="current-day-count" class="day-count-pill">0 actividades</span>
+      </div>
+    </header>
+
+    <!-- Contenedor desplazable con el horario ordenado -->
+    <main id="schedule-container" class="schedule-main"></main>
+
+    <!-- Barra inferior fija con Bandeja de Actividades Detectadas + Botón Pausa + Categoría Manual + Botón Enviar -->
+    <footer class="bottom-dock">
+      <!-- Panel de Actividades Detectadas (NUNCA se envía solo: espera a que pulses Enviar) -->
+      <div id="live-preview-bar" class="live-detection-panel hidden">
+        <div class="detection-header">
+          <div class="detection-status-left">
+            <span id="voice-live-badge" class="voice-live-badge hidden">
+              <span class="pulse-dot"></span>
+              <span id="voice-state-text">Escuchando (no se enviará solo)</span>
+            </span>
+            <span id="detection-count-title" class="detection-title">Actividades detectadas</span>
+          </div>
+
+          <div class="detection-header-actions">
+            <!-- Botón de Pausar / Continuar micrófono -->
+            <button type="button" id="btn-pause-resume-voice" class="pause-voice-btn hidden">
+              ⏸️ Pausar
+            </button>
+            <button type="button" id="btn-clear-draft" class="clear-draft-btn" title="Borrar borrador">
+              Borrar ✕
+            </button>
+          </div>
+        </div>
+
+        <!-- Texto en vivo mientras estás pronunciando una frase -->
+        <div id="interim-speech-box" class="interim-speech-box hidden"></div>
+
+        <!-- Lista de tarjetas detectadas (ej: #1 Jueves 8:00 - 9:00 Universidad, #2 Jueves 9:20 - 10:00 Universidad) -->
+        <div id="detected-items-list" class="detected-items-list"></div>
+
+        <!-- Selector Manual de Categoría -->
+        <div class="manual-category-section">
+          <span class="field-label">🏷️ Categoría (escógela manualmente):</span>
+          <div id="dock-category-chips" class="dock-category-chips"></div>
+        </div>
+
+        <!-- Único botón que envía al horario -->
+        <button type="button" id="btn-confirm-send" class="btn-confirm-send">
+          ✅ Enviar al Horario
+        </button>
+      </div>
+
+      <div class="dock-controls">
+        <button
+          type="button"
+          id="open-manual-btn"
+          class="dock-icon-btn manual-btn"
+          title="Formulario manual"
+          aria-label="Abrir formulario manual"
+        >
+          ＋
+        </button>
+
+        <div class="input-pill-wrap">
+          <input
+            type="text"
+            id="quick-input"
+            placeholder='Toca 🎙️ para dictar o escribe aquí...'
+            autocomplete="off"
+          />
+        </div>
+
+        <button
+          type="button"
+          id="mic-btn"
+          class="dock-icon-btn mic-btn"
+          title="Iniciar / Pausar micrófono"
+          aria-label="Dictar por voz"
+        >
+          🎙️
+        </button>
+      </div>
+    </footer>
+
+    <!-- Modal Bottom-Sheet para formulario manual o edición -->
+    <div id="form-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+      <div class="bottom-sheet">
+        <div class="sheet-handle"></div>
+        <div class="sheet-header">
+          <h3 id="form-modal-title">Nueva Actividad</h3>
+          <button type="button" id="close-form-modal" class="sheet-close-btn" aria-label="Cerrar">✕</button>
+        </div>
+
+        <form id="activity-form" class="sheet-form">
+          <input type="hidden" id="form-id" />
+
+          <div class="form-field">
+            <label for="form-title">Actividad</label>
+            <input
+              type="text"
+              id="form-title"
+              placeholder="Ej: Gimnasio, Universidad, Reunión..."
+              required
+            />
+          </div>
+
+          <div class="form-field">
+            <label>Día(s)</label>
+            <div id="form-days-chips" class="chips-grid days-chips-grid"></div>
+          </div>
+
+          <div class="form-row-2col">
+            <div class="form-field">
+              <label for="form-start">Hora inicio</label>
+              <input type="time" id="form-start" value="08:00" required />
+            </div>
+            <div class="form-field">
+              <label for="form-end">Hora fin</label>
+              <input type="time" id="form-end" value="09:00" required />
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label>Categoría</label>
+            <div id="form-category-chips" class="chips-grid category-chips-grid"></div>
+          </div>
+
+          <div class="form-field">
+            <label for="form-notes">Notas opcionales</label>
+            <input
+              type="text"
+              id="form-notes"
+              placeholder="Aula, enlace, recordatorio..."
+            />
+          </div>
+
+          <div class="sheet-actions">
+            <button type="button" id="btn-delete-activity" class="btn-danger hidden">
+              🗑️ Eliminar
+            </button>
+            <button type="submit" class="btn-primary">
+              Guardar en el horario
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Modal de Alerta de Choque de Horario -->
+    <div id="conflict-modal" class="modal-backdrop hidden" role="alertdialog" aria-modal="true">
+      <div class="conflict-dialog">
+        <div class="conflict-icon">⚠️</div>
+        <h3>Choque de Horario Detectado</h3>
+        <div id="conflict-details" class="conflict-body"></div>
+        <div class="conflict-actions">
+          <button type="button" id="btn-conflict-cancel" class="btn-secondary">
+            Cancelar
+          </button>
+          <button type="button" id="btn-conflict-confirm" class="btn-warning">
+            Guardar igual
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./src/app.js?v=3"></script>
+</body>
+</html>
