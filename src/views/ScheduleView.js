@@ -21,7 +21,6 @@ export class ScheduleView {
     this.detectionCountTitle = document.getElementById('detection-count-title');
     this.interimSpeechBox = document.getElementById('interim-speech-box');
     this.detectedItemsList = document.getElementById('detected-items-list');
-    this.dockCategoryChips = document.getElementById('dock-category-chips');
     this.btnConfirmSend = document.getElementById('btn-confirm-send');
     this.btnClearDraft = document.getElementById('btn-clear-draft');
 
@@ -47,22 +46,6 @@ export class ScheduleView {
     // Toast
     this.toastEl = document.getElementById('app-toast');
     this.toastTimer = null;
-  }
-
-  renderDockCategorySelector(selectedCategoryId) {
-    this.dockCategoryChips.innerHTML = CATEGORIES.map(c => {
-      const active = c.id === selectedCategoryId;
-      return `
-        <button
-          type="button"
-          class="dock-cat-chip ${active ? 'selected' : ''}"
-          data-dock-cat="${c.id}"
-          style="--chip-color: ${c.color};"
-        >
-          ${c.icon} ${c.label}
-        </button>
-      `;
-    }).join('');
   }
 
   renderDayTabs(selectedDayId, weeklySchedule, todayDayId) {
@@ -187,8 +170,7 @@ export class ScheduleView {
     stagedItems = [],
     typingPreviewItems = [],
     interimSpeech = '',
-    voiceState = 'idle', // 'idle' | 'listening' | 'paused'
-    selectedManualCategory = 'work'
+    voiceState = 'idle' // 'idle' | 'listening' | 'paused'
   }) {
     const allPreviewItems = [...stagedItems, ...typingPreviewItems];
     const isVoiceActiveOrPaused = voiceState === 'listening' || voiceState === 'paused';
@@ -247,8 +229,6 @@ export class ScheduleView {
         `;
       }).join('');
     }
-
-    this.renderDockCategorySelector(selectedManualCategory);
 
     this.btnConfirmSend.textContent = allPreviewItems.length > 1
       ? `✅ Enviar las ${allPreviewItems.length} actividades al Horario`

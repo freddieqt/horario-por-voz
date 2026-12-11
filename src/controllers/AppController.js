@@ -17,7 +17,6 @@ export class AppController {
     this.todayDayId = this.detectTodayDayId();
     this.selectedDayId = this.todayDayId;
     this.viewMode = 'day';
-    this.selectedManualCategory = 'work';
 
     this.stagedActivities = [];
     this.currentInterimSpeech = '';
@@ -147,15 +146,7 @@ export class AppController {
       }
     });
 
-    // 6. Selección manual de Categoría
-    this.view.dockCategoryChips.addEventListener('click', (e) => {
-      const chip = e.target.closest('[data-dock-cat]');
-      if (!chip) return;
-      this.selectedManualCategory = chip.dataset.dockCat;
-      this.view.renderDockCategorySelector(this.selectedManualCategory);
-    });
-
-    // 7. Botón "✅ Enviar al Horario" (ÚNICO LUGAR QUE GUARDA LAS ACTIVIDADES)
+    // 6. Botón "✅ Enviar al Horario" (ÚNICO LUGAR QUE GUARDA LAS ACTIVIDADES)
     this.view.btnConfirmSend.addEventListener('click', () => {
       this.handleConfirmSend();
     });
@@ -273,8 +264,7 @@ export class AppController {
       stagedItems: this.stagedActivities,
       typingPreviewItems,
       interimSpeech: this.currentInterimSpeech,
-      voiceState: this.voiceService.state,
-      selectedManualCategory: this.selectedManualCategory
+      voiceState: this.voiceService.state
     });
   }
 
@@ -326,7 +316,6 @@ export class AppController {
     }
 
     const itemsToSave = [...this.stagedActivities];
-    const chosenCategory = this.selectedManualCategory;
 
     const executeBatchSave = () => {
       for (const act of itemsToSave) {
@@ -334,8 +323,7 @@ export class AppController {
           title: act.title,
           days: act.days,
           startTime: act.startTime,
-          endTime: act.endTime,
-          category: chosenCategory
+          endTime: act.endTime
         });
       }
 
