@@ -80,18 +80,7 @@ export class ScheduleView {
         <div class="empty-state">
           <div class="empty-icon">🎙️</div>
           <h3>Sin actividades el ${dayObj.label}</h3>
-          <p>Toca 🎙️ para hablar con pausas. Usa <strong>⏸️ Pausar</strong> cuando quieras y pulsa <strong>✅ Enviar al Horario</strong> al terminar:</p>
-          <div class="example-chips">
-            <button type="button" class="example-chip" data-example="Jueves de 8 a 9 universidad">
-              + "Jueves de 8 a 9 universidad"
-            </button>
-            <button type="button" class="example-chip" data-example="Jueves de 9:20 a 10 universidad">
-              + "Jueves de 9:20 a 10 universidad"
-            </button>
-            <button type="button" class="example-chip" data-example="De lunes a viernes de 7 a 8 am gimnasio">
-              + "De lunes a viernes de 7 a 8 am gimnasio"
-            </button>
-          </div>
+          <p>Toca 🎙️ para dictar o usa el botón ＋ para agregar una actividad.</p>
         </div>
       `;
       return;
@@ -256,7 +245,7 @@ export class ScheduleView {
       this.voiceLiveBadge.classList.add('paused-badge');
       this.voiceStateText.textContent = 'Micrófono en pausa';
       this.btnPauseResumeVoice.classList.remove('hidden');
-      this.btnPauseResumeVoice.textContent = '▶️ Seguir hablando';
+      this.btnPauseResumeVoice.textContent = '▶️ Continuar';
     } else {
       this.voiceLiveBadge.classList.add('hidden');
       this.btnPauseResumeVoice.classList.add('hidden');
