@@ -11,7 +11,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
   <link rel="apple-touch-icon" href="./assets/icon.svg" />
-  <link rel="stylesheet" href="./styles.css?v=5" />
+  <link rel="stylesheet" href="./styles.css?v=6" />
 </head>
 <body>
   <div class="mobile-shell">
@@ -29,10 +29,23 @@
           </div>
         </div>
 
-        <!-- Selector Por Día / Semana -->
-        <div class="view-mode-switch" role="group" aria-label="Modo de vista">
-          <button type="button" id="btn-view-day" class="mode-btn active">Día</button>
-          <button type="button" id="btn-view-week" class="mode-btn">Semana</button>
+        <!-- Controles derechos: Notificaciones silenciosas + Switch Día/Semana -->
+        <div class="header-right-controls">
+          <button
+            type="button"
+            id="btn-toggle-notif"
+            class="notif-toggle-btn"
+            title="Notificaciones silenciosas al empezar cada actividad"
+            aria-label="Activar o desactivar notificaciones silenciosas"
+          >
+            🔕
+          </button>
+
+          <!-- Selector Por Día / Semana -->
+          <div class="view-mode-switch" role="group" aria-label="Modo de vista">
+            <button type="button" id="btn-view-day" class="mode-btn active">Día</button>
+            <button type="button" id="btn-view-week" class="mode-btn">Semana</button>
+          </div>
         </div>
       </div>
 
@@ -43,6 +56,11 @@
       <div class="day-summary-bar">
         <h2 id="current-day-title">Lunes</h2>
         <span id="current-day-count" class="day-count-pill">0 actividades</span>
+      </div>
+      <!-- Aviso opcional en Android 12+ si falta permiso de Alarmas Exactas -->
+      <div id="exact-alarm-banner" class="exact-alarm-banner hidden">
+        <span>⏰ Para avisos al minuto exacto, activa el permiso de alarmas.</span>
+        <button type="button" id="btn-enable-exact-alarm" class="exact-alarm-btn">Activar</button>
       </div>
     </header>
 
@@ -199,6 +217,6 @@
     </div>
   </div>
 
-  <script type="module" src="./src/app.js?v=5"></script>
+  <script type="module" src="./src/app.js?v=6"></script>
 </body>
 </html>

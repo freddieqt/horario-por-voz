@@ -6,6 +6,9 @@ export class ScheduleView {
     this.scheduleContainer = document.getElementById('schedule-container');
     this.viewModeBtnDay = document.getElementById('btn-view-day');
     this.viewModeBtnWeek = document.getElementById('btn-view-week');
+    this.notifToggleBtn = document.getElementById('btn-toggle-notif');
+    this.exactAlarmBanner = document.getElementById('exact-alarm-banner');
+    this.btnEnableExactAlarm = document.getElementById('btn-enable-exact-alarm');
     this.currentDayTitle = document.getElementById('current-day-title');
     this.currentDayCount = document.getElementById('current-day-count');
 
@@ -257,6 +260,19 @@ export class ScheduleView {
     this.viewModeBtnDay.classList.toggle('active', isDay);
     this.viewModeBtnWeek.classList.toggle('active', !isDay);
     this.dayTabsContainer.classList.toggle('compact-tabs', !isDay);
+  }
+
+  setNotificationsUI(enabled, showExactAlarmBanner = false) {
+    if (this.notifToggleBtn) {
+      this.notifToggleBtn.classList.toggle('active', enabled);
+      this.notifToggleBtn.textContent = enabled ? '🔔' : '🔕';
+      this.notifToggleBtn.title = enabled
+        ? 'Notificaciones silenciosas activadas'
+        : 'Notificaciones desactivadas';
+    }
+    if (this.exactAlarmBanner) {
+      this.exactAlarmBanner.classList.toggle('hidden', !(enabled && showExactAlarmBanner));
+    }
   }
 
   openFormModal({ mode = 'create', item = null, defaultDay = 'lunes' }) {

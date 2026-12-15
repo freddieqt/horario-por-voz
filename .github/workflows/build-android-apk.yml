@@ -1,0 +1,65 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout código
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Configurar Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Preparar archivos web y sincronizar Capacitor Android
+        run: |
+          npm run build:web
+          npx cap sync android
+
+      - name: Compilar APK de Android
+        run: |
+          sed -i 's/\r$//' android/gradlew
+          chmod +x android/gradlew
+          cd android
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Renombrar APK final
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk Mi-Horario.apk
+
+      - name: Subir APK como Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Mi-Horario-APK
+          path: Mi-Horario.apk
+
+      - name: Publicar enlace directo en GitHub Releases
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh release view android-apk >/dev/null 2>&1; then
+            gh release upload android-apk Mi-Horario.apk --clobber
+          else
+            gh release create android-apk Mi-Horario.apk \
+              --title "Mi Horario - Android APK" \
+              --notes "Descarga e instala Mi-Horario.apk en tu celular Android. Incluye dictado por voz nativo y notificaciones silenciosas a la hora exacta."
+          fi

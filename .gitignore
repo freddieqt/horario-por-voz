@@ -1,0 +1,13 @@
+node_modules/
+www/
+.DS_Store
+Thumbs.db
+
+# Android build artifacts
+android/.gradle/
+android/build/
+android/app/build/
+android/captures/
+android/local.properties
+android/.idea/
+*.iml

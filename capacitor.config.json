@@ -1,0 +1,13 @@
+{
+  "appId": "com.freddieqt.horarioporvoz",
+  "appName": "Mi Horario",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#0b1120"
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "iconColor": "#6366f1"
+    }
+  }
+}

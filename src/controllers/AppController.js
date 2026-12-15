@@ -8,15 +8,17 @@ import { DAYS_OF_WEEK, timeToMinutes } from '../models/ScheduleItem.js';
  *   en el horario cuando el usuario presiona explícitamente el botón "✅ Enviar al Horario".
  */
 export class AppController {
-  constructor({ scheduleService, parserService, voiceService, view }) {
+  constructor({ scheduleService, parserService, voiceService, notificationService, view }) {
     this.scheduleService = scheduleService;
     this.parserService = parserService;
     this.voiceService = voiceService;
+    this.notificationService = notificationService;
     this.view = view;
 
     this.todayDayId = this.detectTodayDayId();
     this.selectedDayId = this.todayDayId;
     this.viewMode = 'day';
+    this.needsExactAlarmPrompt = false;
 
     this.stagedActivities = [];
     this.currentInterimSpeech = '';
@@ -25,6 +27,30 @@ export class AppController {
   init() {
     this.bindEvents();
     this.refreshUI();
+    this.initNotifications();
+  }
+
+  async initNotifications() {
+    if (!this.notificationService) return;
+    const enabled = this.notificationService.isEnabled();
+    this.view.setNotificationsUI(enabled, false);
+
+    if (enabled) {
+      const perm = await this.notificationService.requestPermission();
+      if (perm.granted) {
+        this.needsExactAlarmPrompt = Boolean(perm.needsExactAlarmPrompt);
+        this.view.setNotificationsUI(true, this.needsExactAlarmPrompt);
+        await this.syncNotifications();
+      } else {
+        this.notificationService.setEnabled(false);
+        this.view.setNotificationsUI(false, false);
+      }
+    }
+  }
+
+  async syncNotifications() {
+    if (!this.notificationService) return;
+    await this.notificationService.syncSchedule(this.scheduleService.getAllSorted());
   }
 
   detectTodayDayId() {
@@ -88,6 +114,22 @@ export class AppController {
     this.view.viewModeBtnWeek.addEventListener('click', () => {
       this.viewMode = 'week';
       this.refreshUI();
+    });
+
+    // 2b. Botón campanita de notificaciones silenciosas + banner de alarmas exactas
+    this.view.notifToggleBtn?.addEventListener('click', () => {
+      this.handleToggleNotifications();
+    });
+
+    this.view.btnEnableExactAlarm?.addEventListener('click', async () => {
+      await this.notificationService?.openExactAlarmSettings();
+    });
+
+    // Al volver a abrir la app desde Ajustes de Android, re-verificamos permiso de alarmas exactas
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && this.notificationService?.isEnabled()) {
+        this.initNotifications();
+      }
     });
 
     // 3. Tarjetas o ejemplos
@@ -240,6 +282,7 @@ export class AppController {
       this.scheduleService.deleteItem(id);
       this.view.closeFormModal();
       this.refreshUI();
+      this.syncNotifications();
       this.view.showToast('Actividad eliminada', 'info');
     });
   }
@@ -336,6 +379,7 @@ export class AppController {
       this.view.quickInput.value = '';
       this.refreshDetectionTray();
       this.refreshUI();
+      this.syncNotifications();
 
       this.view.showToast(
         itemsToSave.length === 1
@@ -425,6 +469,7 @@ export class AppController {
 
       this.view.closeFormModal();
       this.refreshUI();
+      this.syncNotifications();
     };
 
     const conflicts = this.scheduleService.findConflictsForMultipleDays(
@@ -442,5 +487,40 @@ export class AppController {
     } else {
       performPersist();
     }
+  }
+
+  async handleToggleNotifications() {
+    if (!this.notificationService) return;
+
+    if (this.notificationService.isEnabled()) {
+      this.notificationService.setEnabled(false);
+      await this.notificationService.cancelAll();
+      this.needsExactAlarmPrompt = false;
+      this.view.setNotificationsUI(false, false);
+      this.view.showToast('Notificaciones desactivadas', 'info');
+      return;
+    }
+
+    const perm = await this.notificationService.requestPermission();
+    if (!perm.granted) {
+      this.notificationService.setEnabled(false);
+      this.view.setNotificationsUI(false, false);
+      this.view.showToast(perm.message || 'No se concedió permiso de notificaciones', 'warn');
+      return;
+    }
+
+    this.notificationService.setEnabled(true);
+    this.needsExactAlarmPrompt = Boolean(perm.needsExactAlarmPrompt);
+    this.view.setNotificationsUI(true, this.needsExactAlarmPrompt);
+    const { scheduledCount } = await this.notificationService.syncSchedule(
+      this.scheduleService.getAllSorted()
+    );
+
+    this.view.showToast(
+      scheduledCount > 0
+        ? `Avisos silenciosos activados (${scheduledCount} programados)`
+        : 'Avisos silenciosos activados',
+      'success'
+    );
   }
 }
