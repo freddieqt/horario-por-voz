@@ -238,7 +238,8 @@ export class ScheduleView {
 
     this.micBtn.classList.toggle('listening', isListening);
     this.micBtn.classList.toggle('paused', isPaused);
-    this.micBtn.textContent = isListening ? '⏸️' : '🎙️';
+    // En pausa muestra ⏸️ (amarillo); grabando muestra 🎙️ (rojo pulsante); apagado/tras Borrar muestra 🎙️ normal
+    this.micBtn.textContent = isPaused ? '⏸️' : '🎙️';
 
     if (isListening) {
       this.voiceLiveBadge.classList.remove('hidden', 'paused-badge');
