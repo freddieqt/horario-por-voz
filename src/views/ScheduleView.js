@@ -168,13 +168,15 @@ export class ScheduleView {
     const isVoiceActiveOrPaused = voiceState === 'listening' || voiceState === 'paused';
     const shouldShow = isVoiceActiveOrPaused || allPreviewItems.length > 0 || Boolean(interimSpeech);
 
+    // Actualizar siempre el botón del micrófono (incluso cuando se oculta la bandeja al pulsar Borrar o Enviar)
+    this.updateVoiceControlsUI(voiceState);
+
     if (!shouldShow) {
       this.livePreviewBar.classList.add('hidden');
       return;
     }
 
     this.livePreviewBar.classList.remove('hidden');
-    this.updateVoiceControlsUI(voiceState);
 
     this.detectionCountTitle.textContent = allPreviewItems.length > 0
       ? `${allPreviewItems.length} ${allPreviewItems.length === 1 ? 'actividad lista para enviar' : 'actividades listas para enviar'}`
